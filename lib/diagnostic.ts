@@ -11,7 +11,7 @@ export type WalletPresence = 'present' | 'absent' | 'unknown';
 
 export type ClientDiagnosticInput = {
   status: ConnectStatus;
-  /** True when window.aiwallet is available (injected by AI Wallet). */
+  /** Whether the AI Wallet browser provider is available on this page. */
   walletInjected: boolean;
   providerName?: string;
   errorMessage?: string;
@@ -48,81 +48,82 @@ function isPendingConnection(status: ConnectStatus): boolean {
 export function buildDiagnosticReport(input: ClientDiagnosticInput): DiagnosticReport {
   const steps: DiagnosticStep[] = [];
   const wallet = walletPresence(input.walletInjected, input.status);
+  const canUseWebSignIn = true; // OpenRouter is offered on every site per TensorPass docs
 
   steps.push({
     id: 'sdk',
-    label: 'AI Connect client',
+    label: 'Help assistant',
     state: isPendingConnection(input.status) ? 'pending' : input.status === 'error' ? 'warn' : 'ok',
     detail:
       input.status === 'checking'
-        ? 'Checking connection with the wallet (server render starts in checking until the browser loads).'
+        ? 'Starting up — this usually takes a moment.'
         : input.status === 'error' && input.errorMessage
-          ? `Client reported an error: ${input.errorMessage}`
-          : 'Client is running in the browser.',
+          ? `Something went wrong: ${input.errorMessage}`
+          : 'Ready on this page.',
   });
 
   steps.push({
     id: 'wallet',
-    label: 'AI Wallet in this browser',
+    label: 'AI Wallet on this device',
     state:
-      wallet === 'unknown' ? 'pending' : wallet === 'present' ? 'ok' : input.siteKeyConfigured ? 'warn' : 'action',
+      wallet === 'unknown' ? 'pending' : wallet === 'present' ? 'ok' : canUseWebSignIn ? 'warn' : 'action',
     detail:
       wallet === 'unknown'
-        ? 'Still detecting whether window.aiwallet is present…'
+        ? 'Looking for AI Wallet…'
         : wallet === 'present'
-          ? 'Wallet provider detected on this page.'
+          ? 'AI Wallet is installed and available in this browser.'
           : input.siteKeyConfigured
-            ? 'No wallet detected. You can still use Sign in with OpenRouter or Sign in with TensorPass from the connect window.'
-            : 'No wallet detected. Install AI Wallet or sign in with OpenRouter (TensorPass sign-in needs a site key on the site).',
+            ? 'AI Wallet is not detected here. You can still sign in with OpenRouter or TensorPass from the connect window in the chat.'
+            : 'AI Wallet is not detected here. You can install the extension, or sign in with OpenRouter from the connect window in the chat.',
   });
 
   steps.push({
     id: 'site-key',
-    label: 'Site key on this demo',
+    label: 'TensorPass options on this site',
     state: input.siteKeyConfigured ? 'ok' : 'warn',
     detail: input.siteKeyConfigured
-      ? 'NEXT_PUBLIC_TENSORPASS_SITE_KEY is set — free answers and TensorPass sign-in are available.'
-      : 'No site key in the environment. Set NEXT_PUBLIC_TENSORPASS_SITE_KEY in .env.local for full TensorPass features (optional for wallet-only use).',
+      ? 'TensorPass sign-in and free trial answers are enabled for this demo.'
+      : 'This demo has no TensorPass site key configured. AI Wallet and OpenRouter still work; TensorPass sign-in needs a key from the site owner.',
   });
 
   let connectionStep: DiagnosticStep;
   if (isPendingConnection(input.status)) {
     connectionStep = {
       id: 'connection',
-      label: 'Site approval',
+      label: 'Your connection',
       state: 'pending',
       detail:
         input.status === 'signingIn'
-          ? 'Signing in to a web account…'
+          ? 'Finishing sign-in…'
           : input.status === 'connecting'
-            ? 'Waiting for approval in the wallet…'
-            : 'Waiting for status from the wallet…',
+            ? 'Waiting for you to approve this site in AI Wallet…'
+            : 'Checking whether you are already connected…',
     };
   } else if (input.status === 'connected') {
     connectionStep = {
       id: 'connection',
-      label: 'Site approval',
+      label: 'Your connection',
       state: 'ok',
       detail: input.providerName
-        ? `Connected — answering with your ${input.providerName} account.`
-        : 'Connected — your AI account is approved for this site.',
+        ? `You are connected. Answers use your ${input.providerName} account.`
+        : 'You are connected and approved for this site.',
     };
   } else if (input.status === 'error') {
     connectionStep = {
       id: 'connection',
-      label: 'Site approval',
+      label: 'Your connection',
       state: 'warn',
-      detail: input.errorMessage ?? 'Connection error. See the chat panel or wallet for details.',
+      detail: input.errorMessage ?? 'There was a connection problem. Try the connect button in the chat again.',
     };
   } else {
     connectionStep = {
       id: 'connection',
-      label: 'Site approval',
+      label: 'Your connection',
       state: 'action',
       detail:
-        wallet === 'present' || input.siteKeyConfigured
-          ? 'Not connected yet. Open the AI help chat and approve this site in the connect window.'
-          : 'Not connected. Install AI Wallet or configure a site key, then connect.',
+        wallet === 'present' || canUseWebSignIn
+          ? 'Not connected yet. Open the chat below, choose Connect, and approve this site (or sign in with OpenRouter).'
+          : 'Not connected yet. Install AI Wallet, then connect from the chat below.',
     };
   }
   steps.push(connectionStep);
@@ -131,15 +132,17 @@ export function buildDiagnosticReport(input: ClientDiagnosticInput): DiagnosticR
 
   let headline: string;
   if (isPendingConnection(input.status)) {
-    headline = 'Running setup checks…';
+    headline = 'Hang on — we’re checking your setup…';
   } else if (readyForChat) {
-    headline = 'Ready — you can use the AI help chat.';
+    headline = 'You’re all set. Ask a question in the chat.';
   } else if (input.status === 'error') {
-    headline = 'Fix the connection issue below, then try again.';
+    headline = 'We hit a snag. See the notes below, then try connecting again.';
   } else if (wallet === 'absent' && !input.siteKeyConfigured) {
-    headline = 'Connect AI Wallet or add a site key to continue.';
+    headline = 'Install AI Wallet or sign in with OpenRouter to use the chat.';
+  } else if (wallet === 'absent') {
+    headline = 'Install AI Wallet, or sign in with OpenRouter or TensorPass below.';
   } else {
-    headline = 'Almost there — approve this site to start chatting.';
+    headline = 'Almost there — connect your AI account to start chatting.';
   }
 
   return { headline, steps, readyForChat };

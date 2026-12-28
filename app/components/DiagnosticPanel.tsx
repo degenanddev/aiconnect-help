@@ -37,8 +37,8 @@ export function DiagnosticPanel() {
 
   return (
     <section className="card" aria-labelledby="diagnostic-title">
-      <span className="pill">Setup diagnostic</span>
-      <h2 id="diagnostic-title">AI Connect status</h2>
+      <span className="pill">Setup check</span>
+      <h2 id="diagnostic-title">Is everything ready?</h2>
       <p className="diagnostic-headline">{report.headline}</p>
       <ul className="diagnostic-steps">
         {report.steps.map((step) => (
@@ -54,25 +54,13 @@ export function DiagnosticPanel() {
         ))}
       </ul>
       <p className="muted" style={{ marginTop: '0.75rem' }}>
-        Status values come from
+        Need the official word?
         {' '}
-        <code>useAiConnect()</code>
+        <a href="https://tensorpass.app/help">TensorPass help</a>
         {' '}
-        / client state (
-        <code>checking</code>
-        ,
+        and
         {' '}
-        <code>connected</code>
-        ,
-        {' '}
-        <code>disconnected</code>
-        ). Wallet detection uses
-        {' '}
-        <code>window.aiwallet</code>
-        {' '}
-        as described in the
-        {' '}
-        <a href="https://tensorpass.app/docs/protocol/wallet-provider">wallet protocol</a>
+        <a href="https://tensorpass.app/docs">documentation</a>
         .
       </p>
     </section>

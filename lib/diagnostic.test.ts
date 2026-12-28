@@ -22,7 +22,7 @@ describe('buildDiagnosticReport', () => {
       siteKeyConfigured: false,
     });
     assert.equal(report.readyForChat, false);
-    assert.match(report.headline, /checks/i);
+    assert.match(report.headline, /checking your setup/i);
     assert.ok(report.steps.some((s) => s.state === 'pending'));
   });
 
@@ -34,7 +34,7 @@ describe('buildDiagnosticReport', () => {
       siteKeyConfigured: true,
     });
     assert.equal(report.readyForChat, true);
-    assert.match(report.headline, /Ready/i);
+    assert.match(report.headline, /all set/i);
     const conn = report.steps.find((s) => s.id === 'connection');
     assert.equal(conn?.state, 'ok');
   });
@@ -57,7 +57,7 @@ describe('buildDiagnosticReport', () => {
       siteKeyConfigured: false,
     });
     const wallet = report.steps.find((s) => s.id === 'wallet');
-    assert.equal(wallet?.state, 'action');
-    assert.match(report.headline, /Wallet|site key/i);
+    assert.equal(wallet?.state, 'warn');
+    assert.match(report.headline, /OpenRouter|AI Wallet/i);
   });
 });

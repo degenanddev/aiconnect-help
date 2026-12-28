@@ -17,7 +17,8 @@ export function HelpBrowser() {
       <span className="pill">Help center</span>
       <h2 id="help-browser-title">Browse answers</h2>
       <p className="muted">
-        Content is paraphrased from public TensorPass docs and the official help page. Each article links to its source.
+        Short answers drawn from TensorPass’s public help and docs. Each topic links to the official page if you want
+        the full detail.
       </p>
       <label className="muted" htmlFor="help-search">
         Search
@@ -25,12 +26,12 @@ export function HelpBrowser() {
       <input
         id="help-search"
         className="search-input"
-        placeholder="e.g. site key, OpenRouter, reload extension"
+        placeholder="Try “install wallet”, “who pays”, or “sign in stuck”"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
       <ul className="article-list">
-        {displayed.map(({ article, score }) => (
+        {displayed.map(({ article }) => (
           <li key={article.id}>
             <button
               type="button"
@@ -40,7 +41,6 @@ export function HelpBrowser() {
               {article.title}
               <span className="meta">
                 {article.category}
-                {query.trim() && score > 0 ? ` · relevance ${score}` : ''}
               </span>
             </button>
           </li>

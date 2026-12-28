@@ -18,7 +18,7 @@ describe('searchHelp', () => {
   });
 
   it('finds site key developer content', () => {
-    const results = searchHelp('NEXT_PUBLIC site key tpk');
+    const results = searchHelp('site key TensorPass explore');
     const ids = results.map((r) => r.article.id);
     assert.ok(ids.includes('site-key'));
   });

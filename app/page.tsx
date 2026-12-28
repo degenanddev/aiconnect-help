@@ -5,10 +5,11 @@ export default function HomePage() {
   return (
     <main className="layout">
       <header className="hero">
-        <h1>TensorPass help &amp; setup checker</h1>
+        <h1>TensorPass help &amp; setup check</h1>
         <p>
-          Accurate, source-linked answers about AI Wallet, AI Connect, and getting started — plus a live diagnostic
-          and an MCP-backed chat built with the official SDK. English UI; powered by your AI account, not site API keys.
+          Friendly answers about AI Wallet, AI Connect, and getting started — with a short setup check
+          and a help assistant that looks up the same topics. Answers use your own AI account, not the
+          site owner’s API keys.
         </p>
       </header>
       <HelpChat />
@@ -19,7 +20,6 @@ export default function HomePage() {
         <a href="https://tensorpass.app/docs">Official docs</a>
         <a href="https://tensorpass.app/help">Official help</a>
         <a href="https://github.com/tensorpass/aiconnect">AI Connect on GitHub</a>
-        <a href="https://www.npmjs.com/package/@tensorpass/aiconnect">npm @tensorpass/aiconnect</a>
       </footer>
     </main>
   );
