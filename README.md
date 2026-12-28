@@ -6,6 +6,8 @@ This repository is **not** affiliated with, maintained by, or endorsed by Tensor
 
 Maintainer: [@degenanddev](https://github.com/degenanddev) on GitHub.
 
+![Homepage](docs/homepage.png)
+
 ## Why this exists
 
 The app shows how to:
